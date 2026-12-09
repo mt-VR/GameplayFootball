@@ -22,8 +22,15 @@ jobs:
         run: |
           cmake -S . -B build -A Win32 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x86-windows
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cmake --build build --config Release --parallel 2
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel 2 2>&1 | Tee-Object -FilePath build-output.log
+          $buildExitCode = $LASTEXITCODE
+          if ($buildExitCode -ne 0) {
+            Get-Content build-output.log | Where-Object { $_ -match '(?i)\berror\b|fatal error|failed' } | Select-Object -Last 20 | ForEach-Object {
+              $message = $_.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Output "::error::$message"
+            }
+            exit $buildExitCode
+          }
       - name: Package game, libraries and data
         shell: pwsh
         run: |
