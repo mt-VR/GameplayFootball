@@ -1,0 +1,39 @@
+name: Windows PC build
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          & "$env:VCPKG_INSTALLATION_ROOT/vcpkg.exe" install --triplet x86-windows boost-system boost-thread boost-filesystem sdl2 sdl2-image sdl2-ttf sdl2-gfx openal-soft sqlite3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Configure and build
+        shell: pwsh
+        run: |
+          cmake -S . -B build -A Win32 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x86-windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package game, libraries and data
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package | Out-Null
+          Copy-Item build/Release/gameplayfootball.exe package/ -ErrorAction Stop
+          Copy-Item "$env:VCPKG_INSTALLATION_ROOT/installed/x86-windows/bin/*.dll" package/ -ErrorAction Stop
+          Copy-Item data/* package/ -Recurse -Force -ErrorAction Stop
+          Compress-Archive -Path package/* -DestinationPath gameplayfootball-windows-x86.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gameplayfootball-windows-x86
+          path: gameplayfootball-windows-x86.zip
+          if-no-files-found: error

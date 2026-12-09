@@ -143,3 +143,11 @@ program can find its data files. The target machine also needs the runtime
 libraries corresponding to the dependencies listed above; the archive is not a
 self-contained distribution. The workflow can be run manually from the Actions
 page or runs automatically for pull requests and pushes to `master`.
+
+### Windows build artifact (experimental)
+
+The `Windows PC build` GitHub Actions workflow attempts to build a 32-bit
+Windows release and uploads `gameplayfootball-windows-x86.zip`. On Windows 10,
+download the artifact from a successful workflow run, extract the ZIP and run
+`gameplayfootball.exe` from the extracted folder. Keep the included DLLs and
+data alongside the executable. The Windows port is still a work in progress.
