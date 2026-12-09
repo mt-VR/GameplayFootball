@@ -1,0 +1,34 @@
+name: Linux PC build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential libgl1-mesa-dev libsdl2-dev \
+            libsdl2-image-dev libsdl2-ttf-dev libsdl2-gfx-dev libopenal-dev \
+            libboost-system-dev libboost-thread-dev libboost-filesystem-dev libsqlite3-dev
+      - name: Configure and build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2
+      - name: Package game and data
+        run: |
+          mkdir -p package
+          cp build/gameplayfootball package/
+          cp -R data/. package/
+          tar -czf gameplayfootball-linux-x86_64.tar.gz -C package .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gameplayfootball-linux-x86_64
+          path: gameplayfootball-linux-x86_64.tar.gz
+          if-no-files-found: error
