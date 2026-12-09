@@ -133,3 +133,13 @@ If you have any problems please open an issue.
 
 ### Donate
 If you want to thank Bastiaan for his great work, consider a donation to his Bitcoin address 1JHnTe2QQj8RL281fXFiyvK9igj2VhPh2t
+
+### Linux build artifact
+
+The `Linux PC build` GitHub Actions workflow builds a release executable for
+x86-64 Linux and uploads `gameplayfootball-linux-x86_64.tar.gz` as an artifact.
+Extract it and run `./gameplayfootball` from the extracted directory so that the
+program can find its data files. The target machine also needs the runtime
+libraries corresponding to the dependencies listed above; the archive is not a
+self-contained distribution. The workflow can be run manually from the Actions
+page or runs automatically for pull requests and pushes to `master`.
